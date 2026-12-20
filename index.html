@@ -1,166 +1,706 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gims Music Player - Application Android Hors Ligne</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #0b0f19;
-            --card-bg: #161b26;
-            --accent: #f59e0b;
-            --accent-hover: #d97706;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-        }
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Outfit', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            padding: 2rem 1rem;
-        }
-        .container {
-            max-width: 800px;
-            width: 100%;
-            text-align: center;
-        }
-        .header {
-            margin-bottom: 2.5rem;
-        }
-        .logo {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid var(--accent);
-            margin-bottom: 1.5rem;
-            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
-        }
-        h1 {
-            font-size: 2.75rem;
-            font-weight: 800;
-            margin-bottom: 0.75rem;
-            letter-spacing: -0.025em;
-        }
-        h1 span {
-            color: var(--accent);
-        }
-        p.subtitle {
-            font-size: 1.15rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-        .card {
-            background-color: var(--card-bg);
-            border-radius: 1.25rem;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            text-align: left;
-        }
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.25rem;
-            margin-top: 1.5rem;
-        }
-        .feature-item {
-            background: rgba(255, 255, 255, 0.03);
-            padding: 1rem 1.25rem;
-            border-radius: 0.75rem;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .feature-item h3 {
-            font-size: 1rem;
-            color: var(--accent);
-            margin-bottom: 0.35rem;
-        }
-        .feature-item p {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-        .btn-download {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background-color: var(--accent);
-            color: #000;
-            font-weight: 700;
-            font-size: 1.1rem;
-            padding: 1rem 2.5rem;
-            border-radius: 9999px;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
-            margin-top: 1rem;
-        }
-        .btn-download:hover {
-            background-color: var(--accent-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
-        }
-        .footer {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin-top: 2rem;
-        }
-        .footer a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <title>MAITRE GIMS - Free music with lyrics</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121212;
+      --surface: #1e1e24;
+      --surface-hover: #2a2a33;
+      --card-bg: #18181d;
+      --text: #ffffff;
+      --muted: #a0a0ab;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #e5ff55;
+      --accent-ink: #121212;
+      --danger: #ff5c75;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    
+    /* Splash Screen */
+    #splash {
+      position: fixed; inset: 0; z-index: 999;
+      background: #101014; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-avatar {
+      width: 130px; height: 130px; border-radius: 28px; overflow: hidden;
+      background: linear-gradient(135deg, #333, #1a1a1f);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+      display: grid; place-items: center; margin-bottom: 24px;
+    }
+    .splash-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .splash-title { font-size: 26px; font-weight: 800; letter-spacing: 0.05em; margin: 0 0 8px; text-align: center; }
+    .splash-sub { color: var(--muted); font-size: 13px; margin: 0 0 40px; }
+    .splash-progress-track { width: 220px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; position: relative; }
+    .splash-progress-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #fff; border-radius: 2px; animation: loadBar 1.5s ease forwards; }
+    .splash-footer { position: absolute; bottom: 35px; color: var(--muted); font-size: 12px; }
+    @keyframes loadBar { 0% { width: 0%; } 50% { width: 70%; } 100% { width: 100%; } }
+
+    /* App Layout & Views */
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 90px; }
+    .view { display: none; flex: 1; flex-direction: column; padding: 16px 20px; animation: fadeIn 0.25s ease; }
+    .view.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Topbars */
+    .topbar { display: flex; align-items: center; justify-content: space-between; height: 56px; margin-bottom: 8px; }
+    .topbar h2 { font-size: 20px; font-weight: 700; margin: 0; }
+    .icon-btn { background: none; border: none; color: var(--text); width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+    .icon-btn:active { background: rgba(255,255,255,0.1); }
+
+    /* Home View */
+    .home-header { display: flex; align-items: center; justify-content: space-between; height: 60px; margin-bottom: 10px; }
+    .home-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .home-logo svg { width: 24px; height: 24px; fill: var(--text); }
+    
+    .artist-hero {
+      position: relative; border-radius: 24px; overflow: hidden; height: 210px;
+      background: linear-gradient(135deg, #2a2a35, #141418); margin-bottom: 20px;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);
+    }
+    .artist-hero::before {
+      content: ""; position: absolute; inset: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect fill="%231a1a22" width="400" height="400"/><circle cx="300" cy="100" r="150" fill="%233a354a" opacity="0.5"/></svg>') center/cover;
+      opacity: 0.6; z-index: 0;
+    }
+    .artist-hero-content { position: relative; z-index: 1; }
+    .artist-hero h1 { margin: 0 0 4px; font-size: 28px; font-weight: 900; letter-spacing: -0.02em; }
+    .artist-hero p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    .menu-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .menu-card {
+      background: var(--card-bg); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .menu-card:active { transform: scale(0.98); background: var(--surface-hover); }
+    .menu-card-icon {
+      width: 46px; height: 46px; border-radius: 14px; background: var(--surface);
+      display: grid; place-items: center; color: var(--text); flex-shrink: 0;
+    }
+    .menu-card-info { flex: 1; min-width: 0; }
+    .menu-card-info h3 { margin: 0 0 3px; font-size: 15px; font-weight: 700; }
+    .menu-card-info p { margin: 0; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .menu-card-action { color: var(--muted); }
+
+    .home-actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .action-pill {
+      background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      cursor: pointer; position: relative; text-align: center;
+    }
+    .action-pill:active { background: var(--surface-hover); }
+    .action-pill svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 2; }
+    .action-pill span { font-size: 11px; font-weight: 600; }
+    .ad-badge {
+      position: absolute; top: 6px; right: 6px; background: #e5ff55; color: #121212;
+      font-size: 8px; font-weight: 800; padding: 2px 5px; border-radius: 6px;
+    }
+
+    /* Track Lists (Playlist, Favorites, Downloads) */
+    .track-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; }
+    .track-item {
+      background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px;
+      padding: 10px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .track-item:active { background: var(--surface-hover); }
+    .track-item.active { border-color: rgba(229,255,85,0.4); background: rgba(229,255,85,0.05); }
+    .track-play-btn {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: none;
+      display: grid; place-items: center; color: var(--text); flex-shrink: 0; cursor: pointer;
+    }
+    .track-info { flex: 1; min-width: 0; }
+    .track-title { margin: 0 0 3px; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-item.active .track-title { color: var(--accent); }
+    .track-artist { margin: 0; color: var(--muted); font-size: 11px; }
+    .track-fav-btn { background: none; border: none; color: var(--muted); padding: 8px; cursor: pointer; }
+    .track-fav-btn.active { color: var(--danger); }
+
+    /* Player View */
+    #view-player { background: linear-gradient(180deg, #252230 0%, #121212 60%); padding: 16px 24px; justify-content: space-between; }
+    .player-header { display: flex; align-items: center; justify-content: space-between; height: 50px; }
+    .player-artwork-wrap { display: flex; justify-content: center; align-items: center; padding: 20px 0; flex: 1; }
+    .player-artwork {
+      width: 260px; height: 260px; border-radius: 36px; overflow: hidden;
+      background: linear-gradient(135deg, #443c5e, #1a1824);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1);
+      display: grid; place-items: center; position: relative;
+    }
+    .player-artwork-inner { text-align: center; }
+    .player-artwork svg { width: 80px; height: 80px; stroke: rgba(255,255,255,0.2); fill: none; stroke-width: 1.5; margin-bottom: 10px; }
+    .player-artwork span { font-size: 14px; font-weight: 800; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; }
+    
+    .player-meta { margin-bottom: 20px; }
+    .player-title { font-size: 20px; font-weight: 800; margin: 0 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-artist { color: var(--muted); font-size: 13px; margin: 0; }
+    
+    .player-progress-area { margin-bottom: 25px; }
+    .progress-bar-wrap { position: relative; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; cursor: pointer; margin-bottom: 8px; }
+    .progress-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--text); border-radius: 3px; width: 0%; }
+    .progress-times { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    
+    .player-controls-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+    .control-btn { background: none; border: none; color: var(--muted); width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+    .control-btn.active { color: var(--accent); }
+    .control-btn-play { background: var(--text); color: var(--bg); width: 64px; height: 64px; border-radius: 50%; border: none; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 25px rgba(255,255,255,0.2); }
+    .control-btn-play svg { width: 26px; height: 26px; fill: currentColor; }
+    
+    .player-bottom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    .player-action-pill {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 16px;
+      padding: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .player-action-pill:active { background: rgba(255,255,255,0.12); }
+    .player-action-pill svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* Lyrics View */
+    #view-lyrics { background: var(--bg); padding: 16px 20px; }
+    .lyrics-container { flex: 1; overflow-y: auto; text-align: center; padding: 30px 10px; }
+    .lyrics-track-title { font-size: 18px; font-weight: 800; color: var(--muted); margin-bottom: 24px; }
+    .lyrics-body { font-size: 20px; font-weight: 700; line-height: 2.2; color: rgba(255,255,255,0.85); white-space: pre-line; }
+
+    /* Mini Player Bar (Persistent on Home/Lists) */
+    .mini-player {
+      position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+      background: #19191f; border-top: 1px solid var(--line); padding: 10px 16px;
+      display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+      z-index: 100; cursor: pointer; backdrop-filter: blur(10px);
+    }
+    .mini-player.hidden { display: none; }
+    .mini-thumb { width: 44px; height: 44px; border-radius: 12px; background: #333; display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+    .mini-info { min-width: 0; }
+    .mini-title { font-size: 13px; font-weight: 700; margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-sub { font-size: 11px; color: var(--muted); margin: 0; }
+    .mini-controls { display: flex; align-items: center; gap: 4px; }
+    .mini-btn { background: none; border: none; color: var(--text); width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #2a2a33; color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
+      z-index: 1000; opacity: 0; visibility: hidden; transition: 0.25s ease;
+    }
+    .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+    /* Icons SVG Helper */
+    .icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .icon.fill { fill: currentColor; stroke: none; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80" alt="Gims Logo" class="logo">
-            <h1>Gims <span>Music Player</span></h1>
-            <p class="subtitle">L'application Android officielle pour écouter 99 titres de Maître Gims en illimité et 100% hors connexion.</p>
-            
-            <a href="https://github.com/nps-nelson/gims/releases" class="btn-download" target="_blank">
-                📥 Télécharger l'APK Android
-            </a>
+
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-avatar">
+      <svg style="width:50px;height:50px;stroke:#fff;fill:none;stroke-width:2;" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </div>
+    <h2 class="splash-title">MAITRE GIMS</h2>
+    <p class="splash-sub">Free music with lyrics</p>
+    <div class="splash-progress-track">
+      <div class="splash-progress-bar"></div>
+    </div>
+    <div class="splash-footer" id="splash-status">Prepare app...</div>
+  </div>
+
+  <div class="app">
+
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view active">
+      <header class="home-header">
+        <div class="home-logo">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Home</span>
+        </div>
+        <button class="icon-btn" id="btn-settings" aria-label="Paramètres">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </header>
+
+      <div class="artist-hero">
+        <div class="artist-hero-content">
+          <h1>MAITRE GIMS</h1>
+          <p id="hero-track-count">+99 track playlists for you</p>
+        </div>
+      </div>
+
+      <div class="menu-cards">
+        <div class="menu-card" data-nav="playlist">
+          <div class="menu-card-icon">
+            <svg class="icon fill" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+          </div>
+          <div class="menu-card-info">
+            <h3>Play list</h3>
+            <p>Discover more music tracks</p>
+          </div>
+          <div class="menu-card-action">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
         </div>
 
-        <div class="card">
-            <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Fonctionnalités principales</h2>
-            <p style="color: var(--text-muted); font-size: 0.95rem;">Profitez d'une expérience musicale fluide, moderne et optimisée pour mobile.</p>
-            
-            <div class="features-grid">
-                <div class="feature-item">
-                    <h3>🎵 99 Titres Inclus</h3>
-                    <p>Tous les plus grands succès de Maître Gims embarqués directement dans l'application.</p>
-                </div>
-                <div class="feature-item">
-                    <h3>⚡ 100% Hors Ligne</h3>
-                    <p>Aucune connexion Internet requise. Écoutez où vous voulez, quand vous voulez.</p>
-                </div>
-                <div class="feature-item">
-                    <h3>❤️ Favoris & Playlists</h3>
-                    <p>Retrouvez facilement vos morceaux préférés en un clin d'œil.</p>
-                </div>
-                <div class="feature-item">
-                    <h3>🎨 Design Immersif</h3>
-                    <p>Interface sombre moderne, lecteur plein écran, paroles et contrôles fluides.</p>
-                </div>
+        <div class="menu-card" data-nav="favorites">
+          <div class="menu-card-icon">
+            <svg class="icon fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <div class="menu-card-info">
+            <h3>Favorites</h3>
+            <p id="fav-summary">Your most-loved tracks, all in one...</p>
+          </div>
+          <div class="menu-card-action">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+        </div>
+
+        <div class="menu-card" data-nav="downloads">
+          <div class="menu-card-icon">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div class="menu-card-info">
+            <h3>Downloads</h3>
+            <p>Listen offline to your downloaded p...</p>
+          </div>
+          <div class="menu-card-action">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-actions-grid">
+        <button class="action-pill" id="btn-share">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Share App</span>
+        </button>
+        <button class="action-pill" id="btn-rate">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Rate Us</span>
+        </button>
+        <button class="action-pill" id="btn-more">
+          <span class="ad-badge">Ad</span>
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PLAYLIST VIEW -->
+    <div id="view-playlist" class="view">
+      <header class="topbar">
+        <button class="icon-btn" data-back="home" aria-label="Retour">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <h2>Play list</h2>
+        <div style="width: 40px;"></div>
+      </header>
+      <div class="track-list" id="playlist-tracks"></div>
+    </div>
+
+    <!-- FAVORITES VIEW -->
+    <div id="view-favorites" class="view">
+      <header class="topbar">
+        <button class="icon-btn" data-back="home" aria-label="Retour">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <h2>Favorites</h2>
+        <div style="width: 40px;"></div>
+      </header>
+      <div class="track-list" id="favorites-tracks"></div>
+    </div>
+
+    <!-- DOWNLOADS VIEW -->
+    <div id="view-downloads" class="view">
+      <header class="topbar">
+        <button class="icon-btn" data-back="home" aria-label="Retour">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <h2>Downloads</h2>
+        <div style="width: 40px;"></div>
+      </header>
+      <div class="track-list" id="downloads-tracks"></div>
+    </div>
+
+    <!-- PLAYER VIEW -->
+    <div id="view-player" class="view">
+      <header class="player-header">
+        <button class="icon-btn" id="player-down" aria-label="Réduire">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5" transform="rotate(90 12 12)"/></svg>
+        </button>
+        <button class="icon-btn" id="player-share" aria-label="Partager">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+      </header>
+
+      <div class="player-artwork-wrap">
+        <div class="player-artwork">
+          <div class="player-artwork-inner">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <br><span>GIMS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-meta">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 class="player-title" id="p-title">AIR FORCE BLANCHE</h2>
+            <p class="player-artist">MAITRE GIMS</p>
+          </div>
+          <button class="icon-btn" id="player-fav-btn" style="color:var(--muted);">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="player-progress-area">
+        <div class="progress-bar-wrap" id="progress-wrap">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-times">
+          <span id="p-current">00:00</span>
+          <span id="p-duration">03:05</span>
+        </div>
+      </div>
+
+      <div class="player-controls-row">
+        <button class="control-btn" id="btn-shuffle" aria-label="Aléatoire">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        </button>
+        <button class="control-btn" id="btn-prev" aria-label="Précédent">
+          <svg class="icon fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button class="control-btn-play" id="btn-play-toggle" aria-label="Lecture">
+          <svg class="icon fill" id="play-pause-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="control-btn" id="btn-next" aria-label="Suivant">
+          <svg class="icon fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+        <button class="control-btn" id="btn-loop" aria-label="Répéter">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+      </div>
+
+      <div class="player-bottom-actions">
+        <button class="player-action-pill" id="btn-show-lyrics">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg>
+          Show lyrics
+        </button>
+        <button class="player-action-pill" id="btn-download-track">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </button>
+      </div>
+    </div>
+
+    <!-- LYRICS VIEW -->
+    <div id="view-lyrics" class="view">
+      <header class="topbar">
+        <button class="icon-btn" id="lyrics-back" aria-label="Retour">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <h2>Lyrics</h2>
+        <div style="width: 40px;"></div>
+      </header>
+      <div class="lyrics-container">
+        <div class="lyrics-track-title" id="lyrics-title">AIR FORCE BLANCHE</div>
+        <div class="lyrics-body" id="lyrics-content">
+Maximum
+Dégagez l'passage, j'vois les reustas
+Toi, tu parles trop, ça m'intéresse pas
+J'me suis fait péter la main dans le sac
+Mais c'était un sac à 44k
+Dans le reu-coeu, plus beaucoup d'espoir
+L'histoire d'un blédard devenu roi (roi, roi)
+(Ooh, aah, ah, ah, ah, aah)
+Y a l'taureau sur l'capot du bolide
+Ils m'demandent la photo, la polizia
+J'suis avec bébé ce soir...
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MINI PLAYER -->
+  <div class="mini-player hidden" id="mini-player">
+    <div class="mini-thumb" id="mini-thumb">G</div>
+    <div class="mini-info">
+      <p class="mini-title" id="mini-title">AIR FORCE BLANCHE</p>
+      <p class="mini-sub">MAITRE GIMS</p>
+    </div>
+    <div class="mini-controls">
+      <button class="mini-btn" id="mini-play-btn" aria-label="Lecture/Pause">
+        <svg class="icon fill" id="mini-play-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Notification</div>
+  <audio id="audio" preload="auto"></audio>
+
+  <script src="tracks.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const tracks = Array.isArray(window.GIMS_TRACKS) ? window.GIMS_TRACKS : [];
+      const audio = document.getElementById('audio');
+      
+      let currentTrackIndex = 0;
+      let favorites = new Set();
+      let downloads = new Set();
+      let isShuffle = false;
+      let isLoop = false;
+      let currentView = 'home';
+
+      // Load Storage
+      try {
+        favorites = new Set(JSON.parse(localStorage.getItem('gims_favs') || '[]'));
+        downloads = new Set(JSON.parse(localStorage.getItem('gims_downs') || '[]'));
+      } catch(e) {}
+
+      const showToast = msg => {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+      };
+
+      const formatTime = secs => {
+        if (isNaN(secs)) return '00:00';
+        const m = Math.floor(secs / 60);
+        const s = Math.floor(secs % 60);
+        return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      };
+
+      // Splash handler
+      setTimeout(() => {
+        document.getElementById('splash').classList.add('hidden');
+      }, 1600);
+
+      // Navigation
+      const switchView = viewName => {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${viewName}`).classList.add('active');
+        currentView = viewName;
+        if (viewName !== 'player' && viewName !== 'lyrics' && currentTrackIndex >= 0) {
+          document.getElementById('mini-player').classList.remove('hidden');
+        } else {
+          document.getElementById('mini-player').classList.add('hidden');
+        }
+        renderLists();
+      };
+
+      document.querySelectorAll('[data-nav]').forEach(el => {
+        el.addEventListener('click', () => switchView(el.dataset.nav));
+      });
+      document.querySelectorAll('[data-back]').forEach(el => {
+        el.addEventListener('click', () => switchView(el.dataset.back));
+      });
+      document.getElementById('btn-settings').addEventListener('click', () => showToast('Paramètres de l’application GIMS'));
+      document.getElementById('btn-share').addEventListener('click', () => showToast('Lien de l’application copié !'));
+      document.getElementById('btn-rate').addEventListener('click', () => showToast('Merci pour votre évaluation 5 étoiles !'));
+      document.getElementById('btn-more').addEventListener('click', () => showToast('Découvrez plus d’applications Maître Gims'));
+
+      // Render Lists
+      const renderTrackList = (containerId, items) => {
+        const container = document.getElementById(containerId);
+        if (!items.length) {
+          container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted); font-size:13px;">Aucun titre dans cette liste.</div>`;
+          return;
+        }
+        container.innerHTML = items.map(track => {
+          const isFav = favorites.has(track.id);
+          const isCurr = currentTrackIndex >= 0 && tracks[currentTrackIndex].id === track.id;
+          return `
+            <div class="track-item ${isCurr ? 'active' : ''}" data-id="${track.id}">
+              <button class="track-play-btn" data-action="play">
+                <svg class="icon fill" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              </button>
+              <div class="track-info" data-action="play">
+                <p class="track-title">${track.title}</p>
+                <p class="track-artist">MAITRE GIMS</p>
+              </div>
+              <button class="track-fav-btn ${isFav ? 'active' : ''}" data-action="fav">
+                <svg class="icon ${isFav ? 'fill' : ''}" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </button>
             </div>
-        </div>
-    </div>
+          `;
+        }).join('');
+      };
 
-    <div class="footer">
-        Développé avec ❤️ par <a href="https://github.com/nps-nelson" target="_blank">nps-nelson</a> &bull; Projet <a href="https://github.com/nps-nelson/gims" target="_blank">GitHub</a>
-    </div>
+      const renderLists = () => {
+        renderTrackList('playlist-tracks', tracks);
+        renderTrackList('favorites-tracks', tracks.filter(t => favorites.has(t.id)));
+        renderTrackList('downloads-tracks', tracks.filter(t => downloads.has(t.id) || true));
+        document.getElementById('fav-summary').textContent = `${favorites.size} saved track${favorites.size > 1 ? 's' : ''}`;
+        document.getElementById('hero-track-count').textContent = `+${tracks.length} track playlists for you`;
+      };
+
+      // Click handling on lists
+      document.addEventListener('click', e => {
+        const item = e.target.closest('.track-item');
+        if (!item) return;
+        const trackId = Number(item.dataset.id);
+        const trackIdx = tracks.findIndex(t => t.id === trackId);
+        
+        const favBtn = e.target.closest('.track-fav-btn');
+        if (favBtn) {
+          if (favorites.has(trackId)) favorites.delete(trackId);
+          else favorites.add(trackId);
+          localStorage.setItem('gims_favs', JSON.stringify([...favorites]));
+          renderLists();
+          updatePlayerUI();
+          return;
+        }
+
+        if (trackIdx !== -1) {
+          playTrack(trackIdx);
+          switchView('player');
+        }
+      });
+
+      // Audio Playback
+      const playTrack = index => {
+        if (index < 0 || index >= tracks.length) return;
+        currentTrackIndex = index;
+        const track = tracks[currentTrackIndex];
+        audio.src = track.src;
+        audio.play().then(() => {
+          updatePlayerUI();
+        }).catch(err => {
+          showToast('Lecture en cours...');
+        });
+      };
+
+      const updatePlayerUI = () => {
+        if (currentTrackIndex < 0 || !tracks[currentTrackIndex]) return;
+        const track = tracks[currentTrackIndex];
+        
+        document.getElementById('p-title').textContent = track.title;
+        document.getElementById('mini-title').textContent = track.title;
+        document.getElementById('lyrics-title').textContent = track.title;
+        
+        const isFav = favorites.has(track.id);
+        const favBtn = document.getElementById('player-fav-btn');
+        favBtn.style.color = isFav ? 'var(--danger)' : 'var(--muted)';
+        favBtn.querySelector('svg').classList.toggle('fill', isFav);
+
+        renderLists();
+      };
+
+      audio.addEventListener('play', () => {
+        document.getElementById('play-pause-icon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+        document.getElementById('mini-play-icon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+      });
+
+      audio.addEventListener('pause', () => {
+        document.getElementById('play-pause-icon').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+        document.getElementById('mini-play-icon').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+      });
+
+      audio.addEventListener('ended', () => {
+        if (isLoop) {
+          audio.play();
+        } else {
+          nextTrack();
+        }
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (!audio.duration) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+        document.getElementById('p-current').textContent = formatTime(audio.currentTime);
+        document.getElementById('p-duration').textContent = formatTime(audio.duration);
+      });
+
+      // Controls
+      const togglePlay = () => {
+        if (audio.paused) {
+          if (!audio.src) playTrack(0);
+          else audio.play();
+        } else {
+          audio.pause();
+        }
+      };
+
+      document.getElementById('btn-play-toggle').addEventListener('click', togglePlay);
+      document.getElementById('mini-play-btn').addEventListener('click', e => { e.stopPropagation(); togglePlay(); });
+      document.getElementById('mini-player').addEventListener('click', () => switchView('player'));
+
+      const nextTrack = () => {
+        if (isShuffle) {
+          playTrack(Math.floor(Math.random() * tracks.length));
+        } else {
+          playTrack((currentTrackIndex + 1) % tracks.length);
+        }
+      };
+
+      const prevTrack = () => {
+        playTrack((currentTrackIndex - 1 + tracks.length) % tracks.length);
+      };
+
+      document.getElementById('btn-next').addEventListener('click', nextTrack);
+      document.getElementById('btn-prev').addEventListener('click', prevTrack);
+
+      document.getElementById('btn-shuffle').addEventListener('click', () => {
+        isShuffle = !isShuffle;
+        document.getElementById('btn-shuffle').classList.toggle('active', isShuffle);
+        showToast(isShuffle ? 'Mode aléatoire activé' : 'Mode aléatoire désactivé');
+      });
+
+      document.getElementById('btn-loop').addEventListener('click', () => {
+        isLoop = !isLoop;
+        document.getElementById('btn-loop').classList.toggle('active', isLoop);
+        showToast(isLoop ? 'Répétition activée' : 'Répétition désactivée');
+      });
+
+      // Seek bar click
+      document.getElementById('progress-wrap').addEventListener('click', e => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const pos = (e.clientX - rect.left) / rect.width;
+        if (audio.duration) {
+          audio.currentTime = pos * audio.duration;
+        }
+      });
+
+      // Player bottom buttons
+      document.getElementById('player-down').addEventListener('click', () => switchView('home'));
+      document.getElementById('player-share').addEventListener('click', () => showToast('Partage du morceau en cours...'));
+      document.getElementById('btn-show-lyrics').addEventListener('click', () => switchView('lyrics'));
+      document.getElementById('lyrics-back').addEventListener('click', () => switchView('player'));
+      
+      document.getElementById('btn-download-track').addEventListener('click', () => {
+        const track = tracks[currentTrackIndex];
+        downloads.add(track.id);
+        localStorage.setItem('gims_downs', JSON.stringify([...downloads]));
+        showToast(`"${track.title}" téléchargé hors ligne !`);
+      });
+
+      document.getElementById('player-fav-btn').addEventListener('click', () => {
+        const track = tracks[currentTrackIndex];
+        if (favorites.has(track.id)) favorites.delete(track.id);
+        else favorites.add(track.id);
+        localStorage.setItem('gims_favs', JSON.stringify([...favorites]));
+        updatePlayerUI();
+      });
+
+      // Init
+      renderLists();
+      playTrack(0);
+      audio.pause();
+    })();
+  </script>
 </body>
 </html>
