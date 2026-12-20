@@ -94,20 +94,6 @@
     .menu-card-info p { margin: 0; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .menu-card-action { color: var(--muted); }
 
-    .home-actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-    .action-pill {
-      background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px;
-      padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px;
-      cursor: pointer; position: relative; text-align: center;
-    }
-    .action-pill:active { background: var(--surface-hover); }
-    .action-pill svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 2; }
-    .action-pill span { font-size: 11px; font-weight: 600; }
-    .ad-badge {
-      position: absolute; top: 6px; right: 6px; background: #e5ff55; color: #121212;
-      font-size: 8px; font-weight: 800; padding: 2px 5px; border-radius: 6px;
-    }
-
     /* Track Lists (Playlist, Favorites, Downloads) */
     .track-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; }
     .track-item {
@@ -277,22 +263,6 @@
           </div>
         </div>
       </div>
-
-      <div class="home-actions-grid">
-        <button class="action-pill" id="btn-share">
-          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span>Share App</span>
-        </button>
-        <button class="action-pill" id="btn-rate">
-          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span>Rate Us</span>
-        </button>
-        <button class="action-pill" id="btn-more">
-          <span class="ad-badge">Ad</span>
-          <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          <span>More</span>
-        </button>
-      </div>
     </div>
 
     <!-- PLAYLIST VIEW -->
@@ -398,7 +368,7 @@
         </button>
         <button class="player-action-pill" id="btn-download-track">
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
+          Download MP3
         </button>
       </div>
     </div>
@@ -507,10 +477,7 @@ J'suis avec bébé ce soir...
       document.querySelectorAll('[data-back]').forEach(el => {
         el.addEventListener('click', () => switchView(el.dataset.back));
       });
-      document.getElementById('btn-settings').addEventListener('click', () => showToast('Paramètres de l’application GIMS'));
-      document.getElementById('btn-share').addEventListener('click', () => showToast('Lien de l’application copié !'));
-      document.getElementById('btn-rate').addEventListener('click', () => showToast('Merci pour votre évaluation 5 étoiles !'));
-      document.getElementById('btn-more').addEventListener('click', () => showToast('Découvrez plus d’applications Maître Gims'));
+      document.getElementById('btn-settings').addEventListener('click', () => showToast('Paramètres GIMS Player'));
 
       // Render Lists
       const renderTrackList = (containerId, items) => {
@@ -542,7 +509,7 @@ J'suis avec bébé ce soir...
       const renderLists = () => {
         renderTrackList('playlist-tracks', tracks);
         renderTrackList('favorites-tracks', tracks.filter(t => favorites.has(t.id)));
-        renderTrackList('downloads-tracks', tracks.filter(t => downloads.has(t.id) || true)); // Tout dispo hors ligne
+        renderTrackList('downloads-tracks', tracks.filter(t => downloads.has(t.id)));
         document.getElementById('fav-summary').textContent = `${favorites.size} saved track${favorites.size > 1 ? 's' : ''}`;
         document.getElementById('hero-track-count').textContent = `+${tracks.length} track playlists for you`;
       };
@@ -677,15 +644,32 @@ J'suis avec bébé ce soir...
 
       // Player bottom buttons
       document.getElementById('player-down').addEventListener('click', () => switchView('home'));
-      document.getElementById('player-share').addEventListener('click', () => showToast('Partage du morceau en cours...'));
+      document.getElementById('player-share').addEventListener('click', () => {
+        if (navigator.share) {
+          navigator.share({ title: tracks[currentTrackIndex].title, text: 'Écouter Maître Gims sur Gims App', url: window.location.href });
+        } else {
+          showToast('Lien du morceau copié');
+        }
+      });
       document.getElementById('btn-show-lyrics').addEventListener('click', () => switchView('lyrics'));
       document.getElementById('lyrics-back').addEventListener('click', () => switchView('player'));
       
+      // Real MP3 Download & Offline save
       document.getElementById('btn-download-track').addEventListener('click', () => {
         const track = tracks[currentTrackIndex];
         downloads.add(track.id);
         localStorage.setItem('gims_downs', JSON.stringify([...downloads]));
-        showToast(`"${track.title}" téléchargé hors ligne !`);
+        
+        // Trigger real MP3 download
+        const a = document.createElement('a');
+        a.href = track.src;
+        a.download = `Maitre_Gims - ${track.title}.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        showToast(`Téléchargement de "${track.title}" démarré !`);
+        renderLists();
       });
 
       document.getElementById('player-fav-btn').addEventListener('click', () => {
@@ -699,7 +683,7 @@ J'suis avec bébé ce soir...
       // Init
       renderLists();
       playTrack(0);
-      audio.pause(); // Start paused
+      audio.pause();
     })();
   </script>
 </body>
