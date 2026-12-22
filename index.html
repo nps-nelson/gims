@@ -108,6 +108,10 @@
     .settings-footer { text-align: center; padding: 20px 0; color: var(--muted); font-size: 12px; }
     .settings-footer h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--text); }
 
+    /* Policy & Terms Views */
+    .policy-content { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.85); padding-bottom: 30px; }
+    .policy-content h3 { color: var(--text); margin-top: 20px; }
+
     /* Track Lists (Playlist, Favorites, Downloads) */
     .track-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; }
     .track-item {
@@ -312,10 +316,66 @@
           </div>
           <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
         </div>
+
+        <div class="setting-item" id="set-privacy">
+          <div class="setting-item-left">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Politique de confidentialité</span>
+          </div>
+          <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+
+        <div class="setting-item" id="set-terms">
+          <div class="setting-item-left">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <span>Conditions d'utilisation</span>
+          </div>
+          <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
       </div>
       <div class="settings-footer">
         <h3>MAITRE GIMS</h3>
         <p>Version: 3.0</p>
+      </div>
+    </div>
+
+    <!-- PRIVACY POLICY VIEW -->
+    <div id="view-privacy" class="view">
+      <header class="topbar">
+        <button class="icon-btn" data-back="settings" aria-label="Retour">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <h2>Politique de confidentialité</h2>
+        <div style="width: 40px;"></div>
+      </header>
+      <div class="policy-content">
+        <p>Cette application de lecture musicale est conçue pour fonctionner de manière entièrement autonome et hors ligne.</p>
+        <h3>1. Données personnelles</h3>
+        <p>Nous ne collectons aucune donnée personnelle, aucun identifiant et aucune information de géolocalisation. Vos favoris et listes de téléchargement sont stockés exclusivement sur votre appareil (localStorage).</p>
+        <h3>2. Connexion Internet</h3>
+        <p>L'application fonctionne hors connexion avec les fichiers audio intégrés. Aucun trafic de données publicitaires ou de traçage n'est effectué.</p>
+        <h3>3. Contact</h3>
+        <p>Pour toute question concernant cette politique, vous pouvez nous contacter à : nelsonpataule11@gmail.com</p>
+      </div>
+    </div>
+
+    <!-- TERMS OF USE VIEW -->
+    <div id="view-terms" class="view">
+      <header class="topbar">
+        <button class="icon-btn" data-back="settings" aria-label="Retour">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <h2>Conditions d'utilisation</h2>
+        <div style="width: 40px;"></div>
+      </header>
+      <div class="policy-content">
+        <p>En utilisant cette application, vous acceptez les présentes conditions d'utilisation.</p>
+        <h3>1. Utilisation du contenu</h3>
+        <p>Cette application est un lecteur musical personnel permettant l'écoute de titres de Maître Gims. Tous les droits relatifs aux œuvres musicales appartiennent à leurs artistes et éditeurs respectifs.</p>
+        <h3>2. Propriété intellectuelle</h3>
+        <p>Le code source, l'interface et la conception de cette application sont régis par les termes du projet open-source hébergé sur GitHub.</p>
+        <h3>3. Limitation de responsabilité</h3>
+        <p>L'application est fournie "en l'état", sans garantie d'aucune sorte. Les développeurs ne pourront être tenus responsables des éventuels dysfonctionnements de l'appareil.</p>
       </div>
     </div>
 
@@ -326,8 +386,13 @@
           <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>
         <h2>Play list</h2>
-        <div style="width: 40px;"></div>
+        <button class="icon-btn" id="btn-open-search" aria-label="Rechercher">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
       </header>
+      <div id="search-container" style="display:none; margin-bottom: 12px;">
+        <input type="text" id="search-input" placeholder="Rechercher un titre..." style="width:100%; background:var(--card-bg); border:1px solid var(--line); border-radius:14px; padding:12px 16px; color:var(--text); font-size:14px; outline:none;">
+      </div>
       <div class="track-list" id="playlist-tracks"></div>
     </div>
 
@@ -486,6 +551,7 @@ J'suis avec bébé ce soir...
       let isShuffle = false;
       let isLoop = false;
       let currentView = 'home';
+      let searchQuery = '';
 
       // Load Storage
       try {
@@ -517,7 +583,7 @@ J'suis avec bébé ce soir...
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(`view-${viewName}`).classList.add('active');
         currentView = viewName;
-        if (viewName !== 'player' && viewName !== 'lyrics' && currentTrackIndex >= 0) {
+        if (viewName !== 'player' && viewName !== 'lyrics' && viewName !== 'settings' && viewName !== 'privacy' && viewName !== 'terms' && currentTrackIndex >= 0) {
           document.getElementById('mini-player').classList.remove('hidden');
         } else {
           document.getElementById('mini-player').classList.add('hidden');
@@ -534,14 +600,16 @@ J'suis avec bébé ce soir...
 
       // Settings navigation & actions
       document.getElementById('btn-settings').addEventListener('click', () => switchView('settings'));
+      document.getElementById('set-privacy').addEventListener('click', () => switchView('privacy'));
+      document.getElementById('set-terms').addEventListener('click', () => switchView('terms'));
 
       document.getElementById('set-share').addEventListener('click', () => {
-        const shareUrl = "https://github.com/nps-nelson/gims";
+        const shareUrl = "https://github.com/nps-nelson/gims/releases";
         if (navigator.share) {
-          navigator.share({ title: 'MAITRE GIMS App', text: 'Télécharge l\'application MAITRE GIMS (99 titres hors ligne) !', url: shareUrl });
+          navigator.share({ title: 'MAITRE GIMS App', text: 'Télécharge l\'APK de l\'application MAITRE GIMS (99 titres hors ligne) !', url: shareUrl });
         } else {
           navigator.clipboard.writeText(shareUrl).then(() => {
-            showToast('Lien du dépôt GitHub copié !');
+            showToast('Lien des Releases GitHub copié !');
           });
         }
       });
@@ -551,19 +619,43 @@ J'suis avec bébé ce soir...
       });
 
       document.getElementById('set-contact').addEventListener('click', () => {
-        const email = "swedernps@gmail.com";
+        const email = "nelsonpataule11@gmail.com";
         const subject = encodeURIComponent("Contact us about: MAITRE GIMS with package: com.nps.gims with version: 3.0");
         window.location.href = `mailto:${email}?subject=${subject}`;
+      });
+
+      // Search toggle
+      const searchContainer = document.getElementById('search-container');
+      const searchInput = document.getElementById('search-input');
+      document.getElementById('btn-open-search').addEventListener('click', () => {
+        if (searchContainer.style.display === 'none') {
+          searchContainer.style.display = 'block';
+          searchInput.focus();
+        } else {
+          searchContainer.style.display = 'none';
+          searchQuery = '';
+          searchInput.value = '';
+          renderLists();
+        }
+      });
+
+      searchInput.addEventListener('input', e => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        renderLists();
       });
 
       // Render Lists
       const renderTrackList = (containerId, items) => {
         const container = document.getElementById(containerId);
-        if (!items.length) {
-          container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted); font-size:13px;">Aucun titre dans cette liste.</div>`;
+        let filtered = items;
+        if (containerId === 'playlist-tracks' && searchQuery) {
+          filtered = items.filter(t => t.title.toLowerCase().includes(searchQuery));
+        }
+        if (!filtered.length) {
+          container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted); font-size:13px;">Aucun titre trouvé.</div>`;
           return;
         }
-        container.innerHTML = items.map(track => {
+        container.innerHTML = filtered.map(track => {
           const isFav = favorites.has(track.id);
           const isCurr = currentTrackIndex >= 0 && tracks[currentTrackIndex].id === track.id;
           return `
@@ -723,9 +815,9 @@ J'suis avec bébé ce soir...
       document.getElementById('player-down').addEventListener('click', () => switchView('home'));
       document.getElementById('player-share').addEventListener('click', () => {
         if (navigator.share) {
-          navigator.share({ title: tracks[currentTrackIndex].title, text: 'Écouter Maître Gims sur Gims App', url: window.location.href });
+          navigator.share({ title: tracks[currentTrackIndex].title, text: 'Télécharger Gims App sur GitHub', url: 'https://github.com/nps-nelson/gims/releases' });
         } else {
-          showToast('Lien du morceau copié');
+          showToast('Lien des Releases copié');
         }
       });
       document.getElementById('btn-show-lyrics').addEventListener('click', () => switchView('lyrics'));
