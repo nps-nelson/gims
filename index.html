@@ -47,7 +47,7 @@
     @keyframes loadBar { 0% { width: 0%; } 50% { width: 70%; } 100% { width: 100%; } }
 
     /* App Layout & Views */
-    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 90px; }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 40px; }
     .view { display: none; flex: 1; flex-direction: column; padding: 16px 20px; animation: fadeIn 0.25s ease; }
     .view.active { display: flex; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -91,8 +91,8 @@
     }
     .menu-card-info { flex: 1; min-width: 0; }
     .menu-card-info h3 { margin: 0 0 3px; font-size: 15px; font-weight: 700; }
-    .menu-card-info p { margin: 0; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .menu-card-action { color: var(--muted); }
+    .menu-card-info p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.3; }
+    .menu-card-action { color: var(--muted); flex-shrink: 0; }
 
     /* Settings View */
     .settings-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; }
@@ -103,7 +103,7 @@
     }
     .setting-item:active { background: var(--surface-hover); }
     .setting-item-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
-    .setting-item-left span { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .setting-item-left span { font-size: 14px; font-weight: 600; line-height: 1.3; }
     .setting-item svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; flex-shrink: 0; }
     .settings-footer { text-align: center; padding: 20px 0; color: var(--muted); font-size: 12px; }
     .settings-footer h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--text); }
@@ -132,10 +132,19 @@
     .track-fav-btn { background: none; border: none; color: var(--muted); padding: 8px; cursor: pointer; }
     .track-fav-btn.active { color: var(--danger); }
 
+    /* Playing Loading Animation */
+    .playing-indicator { display: none; align-items: flex-end; gap: 2px; width: 14px; height: 14px; }
+    .playing-indicator span { display: block; width: 3px; background: var(--accent); border-radius: 1px; animation: soundWave 0.8s ease-in-out infinite alternate; }
+    .playing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .playing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes soundWave { 0% { height: 3px; } 100% { height: 14px; } }
+    .track-item.playing .playing-indicator { display: flex; }
+    .track-item.playing .track-play-btn svg { display: none; }
+
     /* Player View */
     #view-player { background: linear-gradient(180deg, #252230 0%, #121212 60%); padding: 16px 24px; justify-content: space-between; }
     .player-header { display: flex; align-items: center; justify-content: space-between; height: 50px; }
-    .player-artwork-wrap { display: flex; justify-content: center; align-items: center; padding: 20px 0; flex: 1; }
+    .player-artwork-wrap { display: flex; justify-content: center; align-items: center; padding: 20px 0; flex: 1; position: relative; }
     .player-artwork {
       width: 260px; height: 260px; border-radius: 36px; overflow: hidden;
       background: linear-gradient(135deg, #443c5e, #1a1824);
@@ -146,6 +155,17 @@
     .player-artwork svg { width: 80px; height: 80px; stroke: rgba(255,255,255,0.2); fill: none; stroke-width: 1.5; margin-bottom: 10px; }
     .player-artwork span { font-size: 14px; font-weight: 800; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; }
     
+    /* Artwork Equalizer Overlay when playing */
+    .artwork-eq {
+      position: absolute; bottom: 30px; display: none; align-items: flex-end; gap: 4px; height: 30px;
+    }
+    .artwork-eq span { width: 5px; background: var(--accent); border-radius: 3px; animation: eqBounce 0.7s ease-in-out infinite alternate; }
+    .artwork-eq span:nth-child(2) { animation-delay: 0.2s; }
+    .artwork-eq span:nth-child(3) { animation-delay: 0.4s; }
+    .artwork-eq span:nth-child(4) { animation-delay: 0.1s; }
+    @keyframes eqBounce { 0% { height: 6px; } 100% { height: 28px; } }
+    .player-artwork.playing .artwork-eq { display: flex; }
+
     .player-meta { margin-bottom: 20px; }
     .player-title { font-size: 20px; font-weight: 800; margin: 0 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .player-artist { color: var(--muted); font-size: 13px; margin: 0; }
@@ -175,21 +195,6 @@
     .lyrics-container { flex: 1; overflow-y: auto; text-align: center; padding: 30px 10px; }
     .lyrics-track-title { font-size: 18px; font-weight: 800; color: var(--muted); margin-bottom: 24px; }
     .lyrics-body { font-size: 20px; font-weight: 700; line-height: 2.2; color: rgba(255,255,255,0.85); white-space: pre-line; }
-
-    /* Mini Player Bar (Persistent on Home/Lists) */
-    .mini-player {
-      position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
-      background: #19191f; border-top: 1px solid var(--line); padding: 10px 16px;
-      display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
-      z-index: 100; cursor: pointer; backdrop-filter: blur(10px);
-    }
-    .mini-player.hidden { display: none; }
-    .mini-thumb { width: 44px; height: 44px; border-radius: 12px; background: #333; display: grid; place-items: center; font-weight: 800; font-size: 12px; }
-    .mini-info { min-width: 0; }
-    .mini-title { font-size: 13px; font-weight: 700; margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-sub { font-size: 11px; color: var(--muted); margin: 0; }
-    .mini-controls { display: flex; align-items: center; gap: 4px; }
-    .mini-btn { background: none; border: none; color: var(--text); width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
 
     /* Toast Notification */
     .toast {
@@ -426,16 +431,19 @@
         <button class="icon-btn" id="player-down" aria-label="Réduire">
           <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5" transform="rotate(90 12 12)"/></svg>
         </button>
-        <button class="icon-btn" id="player-share" aria-label="Partager">
+        <button class="icon-btn" id="player-share" aria-label="Partager le MP3">
           <svg class="icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         </button>
       </header>
 
       <div class="player-artwork-wrap">
-        <div class="player-artwork">
+        <div class="player-artwork" id="player-artwork-box">
           <div class="player-artwork-inner">
             <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             <br><span>GIMS</span>
+          </div>
+          <div class="artwork-eq">
+            <span></span><span></span><span></span><span></span>
           </div>
         </div>
       </div>
@@ -521,20 +529,6 @@ J'suis avec bébé ce soir...
 
   </div>
 
-  <!-- MINI PLAYER -->
-  <div class="mini-player hidden" id="mini-player">
-    <div class="mini-thumb" id="mini-thumb">G</div>
-    <div class="mini-info">
-      <p class="mini-title" id="mini-title">AIR FORCE BLANCHE</p>
-      <p class="mini-sub">MAITRE GIMS</p>
-    </div>
-    <div class="mini-controls">
-      <button class="mini-btn" id="mini-play-btn" aria-label="Lecture/Pause">
-        <svg class="icon fill" id="mini-play-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      </button>
-    </div>
-  </div>
-
   <div class="toast" id="toast">Notification</div>
   <audio id="audio" preload="auto"></audio>
 
@@ -583,11 +577,6 @@ J'suis avec bébé ce soir...
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(`view-${viewName}`).classList.add('active');
         currentView = viewName;
-        if (viewName !== 'player' && viewName !== 'lyrics' && viewName !== 'settings' && viewName !== 'privacy' && viewName !== 'terms' && currentTrackIndex >= 0) {
-          document.getElementById('mini-player').classList.remove('hidden');
-        } else {
-          document.getElementById('mini-player').classList.add('hidden');
-        }
         renderLists();
       };
 
@@ -605,7 +594,9 @@ J'suis avec bébé ce soir...
 
       document.getElementById('set-share').addEventListener('click', () => {
         const shareUrl = "https://github.com/nps-nelson/gims/releases";
-        if (navigator.share) {
+        if (window.AndroidBridge && window.AndroidBridge.share) {
+          window.AndroidBridge.share("MAITRE GIMS App", "Télécharge l'APK de l'application MAITRE GIMS (99 titres hors ligne) !", shareUrl);
+        } else if (navigator.share) {
           navigator.share({ title: 'MAITRE GIMS App', text: 'Télécharge l\'APK de l\'application MAITRE GIMS (99 titres hors ligne) !', url: shareUrl });
         } else {
           navigator.clipboard.writeText(shareUrl).then(() => {
@@ -615,13 +606,23 @@ J'suis avec bébé ce soir...
       });
 
       document.getElementById('set-more').addEventListener('click', () => {
-        window.open("https://github.com/nps-nelson", "_blank");
+        const url = "https://github.com/nps-nelson";
+        if (window.AndroidBridge && window.AndroidBridge.openUrl) {
+          window.AndroidBridge.openUrl(url);
+        } else {
+          window.open(url, "_blank");
+        }
       });
 
       document.getElementById('set-contact').addEventListener('click', () => {
         const email = "nelsonpataule11@gmail.com";
-        const subject = encodeURIComponent("Contact us about: MAITRE GIMS with package: com.nps.gims with version: 3.0");
-        window.location.href = `mailto:${email}?subject=${subject}`;
+        const subject = "Contact us about: MAITRE GIMS with package: com.nps.gims with version: 3.0";
+        const body = "Bonjour,\n\n";
+        if (window.AndroidBridge && window.AndroidBridge.sendEmail) {
+          window.AndroidBridge.sendEmail(email, subject, body);
+        } else {
+          window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
       });
 
       // Search toggle
@@ -658,10 +659,14 @@ J'suis avec bébé ce soir...
         container.innerHTML = filtered.map(track => {
           const isFav = favorites.has(track.id);
           const isCurr = currentTrackIndex >= 0 && tracks[currentTrackIndex].id === track.id;
+          const isPlaying = isCurr && !audio.paused;
           return `
-            <div class="track-item ${isCurr ? 'active' : ''}" data-id="${track.id}">
+            <div class="track-item ${isCurr ? 'active' : ''} ${isPlaying ? 'playing' : ''}" data-id="${track.id}">
               <button class="track-play-btn" data-action="play">
                 <svg class="icon fill" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <div class="playing-indicator">
+                  <span></span><span></span><span></span>
+                </div>
               </button>
               <div class="track-info" data-action="play">
                 <p class="track-title">${track.title}</p>
@@ -714,9 +719,17 @@ J'suis avec bébé ce soir...
         audio.src = track.src;
         audio.play().then(() => {
           updatePlayerUI();
+          updateNativeNotification(true);
         }).catch(err => {
           showToast('Lecture en cours...');
         });
+      };
+
+      const updateNativeNotification = isPlaying => {
+        if (window.AndroidBridge && window.AndroidBridge.updateNotification) {
+          const track = tracks[currentTrackIndex];
+          window.AndroidBridge.updateNotification(track.title, "MAITRE GIMS", isPlaying);
+        }
       };
 
       const updatePlayerUI = () => {
@@ -724,7 +737,6 @@ J'suis avec bébé ce soir...
         const track = tracks[currentTrackIndex];
         
         document.getElementById('p-title').textContent = track.title;
-        document.getElementById('mini-title').textContent = track.title;
         document.getElementById('lyrics-title').textContent = track.title;
         
         const isFav = favorites.has(track.id);
@@ -732,17 +744,30 @@ J'suis avec bébé ce soir...
         favBtn.style.color = isFav ? 'var(--danger)' : 'var(--muted)';
         favBtn.querySelector('svg').classList.toggle('fill', isFav);
 
+        const artworkBox = document.getElementById('player-artwork-box');
+        if (!audio.paused) {
+          artworkBox.classList.add('playing');
+        } else {
+          artworkBox.classList.remove('playing');
+        }
+
         renderLists();
       };
 
       audio.addEventListener('play', () => {
         document.getElementById('play-pause-icon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-        document.getElementById('mini-play-icon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+        document.getElementById('player-artwork-box').classList.add('playing');
+        updateNativeNotification(true);
+        renderLists();
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
       });
 
       audio.addEventListener('pause', () => {
         document.getElementById('play-pause-icon').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
-        document.getElementById('mini-play-icon').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+        document.getElementById('player-artwork-box').classList.remove('playing');
+        updateNativeNotification(false);
+        renderLists();
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
       });
 
       audio.addEventListener('ended', () => {
@@ -772,8 +797,6 @@ J'suis avec bébé ce soir...
       };
 
       document.getElementById('btn-play-toggle').addEventListener('click', togglePlay);
-      document.getElementById('mini-play-btn').addEventListener('click', e => { e.stopPropagation(); togglePlay(); });
-      document.getElementById('mini-player').addEventListener('click', () => switchView('player'));
 
       const nextTrack = () => {
         if (isShuffle) {
@@ -802,6 +825,29 @@ J'suis avec bébé ce soir...
         showToast(isLoop ? 'Répétition activée' : 'Répétition désactivée');
       });
 
+      // Native control bridge from Android background notification
+      window.GimsNativeControl = action => {
+        if (action === 'toggle') {
+          togglePlay();
+        } else if (action === 'next') {
+          nextTrack();
+        } else if (action === 'prev') {
+          prevTrack();
+        } else if (action === 'play') {
+          audio.play();
+        } else if (action === 'pause') {
+          audio.pause();
+        }
+      };
+
+      window.GimsHandleBack = () => {
+        if (currentView === 'player' || currentView === 'favorites' || currentView === 'downloads' || currentView === 'playlist' || currentView === 'settings' || currentView === 'privacy' || currentView === 'terms') {
+          switchView('home');
+          return true;
+        }
+        return false;
+      };
+
       // Seek bar click
       document.getElementById('progress-wrap').addEventListener('click', e => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -811,15 +857,43 @@ J'suis avec bébé ce soir...
         }
       });
 
-      // Player bottom buttons
+      // Player bottom buttons & Real MP3 Share
       document.getElementById('player-down').addEventListener('click', () => switchView('home'));
-      document.getElementById('player-share').addEventListener('click', () => {
-        if (navigator.share) {
-          navigator.share({ title: tracks[currentTrackIndex].title, text: 'Télécharger Gims App sur GitHub', url: 'https://github.com/nps-nelson/gims/releases' });
-        } else {
-          showToast('Lien des Releases copié');
+      
+      document.getElementById('player-share').addEventListener('click', async () => {
+        const track = tracks[currentTrackIndex];
+        showToast('Préparation du partage du MP3...');
+        try {
+          const response = await fetch(track.src);
+          const blob = await response.blob();
+          const file = new File([blob], `${track.title}.mp3`, { type: 'audio/mpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: track.title,
+              text: `Écoute ce morceau de Maître Gims !`
+            });
+          } else {
+            // Fallback download
+            const a = document.createElement('a');
+            a.href = track.src;
+            a.download = `Maitre_Gims - ${track.title}.mp3`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('Fichier MP3 téléchargé et partagé !');
+          }
+        } catch (err) {
+          const a = document.createElement('a');
+          a.href = track.src;
+          a.download = `Maitre_Gims - ${track.title}.mp3`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Fichier MP3 téléchargé !');
         }
       });
+
       document.getElementById('btn-show-lyrics').addEventListener('click', () => switchView('lyrics'));
       document.getElementById('lyrics-back').addEventListener('click', () => switchView('player'));
       
@@ -829,7 +903,6 @@ J'suis avec bébé ce soir...
         downloads.add(track.id);
         localStorage.setItem('gims_downs', JSON.stringify([...downloads]));
         
-        // Trigger real MP3 download
         const a = document.createElement('a');
         a.href = track.src;
         a.download = `Maitre_Gims - ${track.title}.mp3`;
