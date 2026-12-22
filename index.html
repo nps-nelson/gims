@@ -512,17 +512,7 @@
       <div class="lyrics-container">
         <div class="lyrics-track-title" id="lyrics-title">AIR FORCE BLANCHE</div>
         <div class="lyrics-body" id="lyrics-content">
-Maximum
-Dégagez l'passage, j'vois les reustas
-Toi, tu parles trop, ça m'intéresse pas
-J'me suis fait péter la main dans le sac
-Mais c'était un sac à 44k
-Dans le reu-coeu, plus beaucoup d'espoir
-L'histoire d'un blédard devenu roi (roi, roi)
-(Ooh, aah, ah, ah, ah, aah)
-Y a l'taureau sur l'capot du bolide
-Ils m'demandent la photo, la polizia
-J'suis avec bébé ce soir...
+          Chargement des paroles...
         </div>
       </div>
     </div>
@@ -533,6 +523,7 @@ J'suis avec bébé ce soir...
   <audio id="audio" preload="auto"></audio>
 
   <script src="tracks.js"></script>
+  <script src="lyrics.js"></script>
   <script>
     (() => {
       'use strict';
@@ -711,6 +702,27 @@ J'suis avec bébé ce soir...
         }
       });
 
+      // Load lyrics from text file with fallback
+      const loadLyrics = async (track) => {
+        const padded = String(track.id).padStart(3, '0');
+        document.getElementById('lyrics-title').textContent = track.title;
+        try {
+          const res = await fetch(`lyrics/track-${padded}.txt`);
+          if (res.ok) {
+            const text = await res.text();
+            document.getElementById('lyrics-content').textContent = text;
+            return;
+          }
+        } catch(e) {}
+        
+        // Fallback to window.getDefaultLyrics
+        if (window.getDefaultLyrics) {
+          document.getElementById('lyrics-content').textContent = window.getDefaultLyrics(track.title);
+        } else {
+          document.getElementById('lyrics-content').textContent = `Paroles de ${track.title}\n\n(Chanté par Maître Gims)\n\nL'amour, la gloire et la musique...`;
+        }
+      };
+
       // Audio Playback
       const playTrack = index => {
         if (index < 0 || index >= tracks.length) return;
@@ -720,8 +732,10 @@ J'suis avec bébé ce soir...
         audio.play().then(() => {
           updatePlayerUI();
           updateNativeNotification(true);
+          loadLyrics(track);
         }).catch(err => {
           showToast('Lecture en cours...');
+          loadLyrics(track);
         });
       };
 
@@ -737,7 +751,6 @@ J'suis avec bébé ce soir...
         const track = tracks[currentTrackIndex];
         
         document.getElementById('p-title').textContent = track.title;
-        document.getElementById('lyrics-title').textContent = track.title;
         
         const isFav = favorites.has(track.id);
         const favBtn = document.getElementById('player-fav-btn');
@@ -874,7 +887,6 @@ J'suis avec bébé ce soir...
               text: `Écoute ce morceau de Maître Gims !`
             });
           } else {
-            // Fallback download
             const a = document.createElement('a');
             a.href = track.src;
             a.download = `Maitre_Gims - ${track.title}.mp3`;
@@ -894,7 +906,10 @@ J'suis avec bébé ce soir...
         }
       });
 
-      document.getElementById('btn-show-lyrics').addEventListener('click', () => switchView('lyrics'));
+      document.getElementById('btn-show-lyrics').addEventListener('click', () => {
+        loadLyrics(tracks[currentTrackIndex]);
+        switchView('lyrics');
+      });
       document.getElementById('lyrics-back').addEventListener('click', () => switchView('player'));
       
       // Real MP3 Download & Offline save
