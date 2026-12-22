@@ -523,7 +523,6 @@
   <audio id="audio" preload="auto"></audio>
 
   <script src="tracks.js"></script>
-  <script src="lyrics.js"></script>
   <script>
     (() => {
       'use strict';
@@ -702,12 +701,11 @@
         }
       });
 
-      // Load lyrics from text file with fallback
+      // Load lyrics directly from the exact title .txt file
       const loadLyrics = async (track) => {
-        const padded = String(track.id).padStart(3, '0');
         document.getElementById('lyrics-title').textContent = track.title;
         try {
-          const res = await fetch(`lyrics/track-${padded}.txt`);
+          const res = await fetch(`lyrics/${encodeURIComponent(track.title)}.txt`);
           if (res.ok) {
             const text = await res.text();
             document.getElementById('lyrics-content').textContent = text;
@@ -715,12 +713,8 @@
           }
         } catch(e) {}
         
-        // Fallback to window.getDefaultLyrics
-        if (window.getDefaultLyrics) {
-          document.getElementById('lyrics-content').textContent = window.getDefaultLyrics(track.title);
-        } else {
-          document.getElementById('lyrics-content').textContent = `Paroles de ${track.title}\n\n(Chanté par Maître Gims)\n\nL'amour, la gloire et la musique...`;
-        }
+        // Fallback
+        document.getElementById('lyrics-content').textContent = `Paroles de ${track.title}\n\n(Chanté par Maître Gims)\n\nL'amour, la gloire et la musique...`;
       };
 
       // Audio Playback
