@@ -192,9 +192,9 @@
 
     /* Lyrics View */
     #view-lyrics { background: var(--bg); padding: 16px 20px; }
-    .lyrics-container { flex: 1; overflow-y: auto; text-align: center; padding: 30px 10px; }
+    .lyrics-container { flex: 1; overflow-y: auto; text-align: center; padding: 20px 10px; }
     .lyrics-track-title { font-size: 18px; font-weight: 800; color: var(--muted); margin-bottom: 24px; }
-    .lyrics-body { font-size: 20px; font-weight: 700; line-height: 2.2; color: rgba(255,255,255,0.85); white-space: pre-line; }
+    .lyrics-body { font-size: 18px; font-weight: 600; line-height: 2.0; color: rgba(255,255,255,0.9); white-space: pre-line; text-align: left; background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--line); max-height: 70vh; overflow-y: auto; }
 
     /* Toast Notification */
     .toast {
@@ -511,19 +511,7 @@
       </header>
       <div class="lyrics-container">
         <div class="lyrics-track-title" id="lyrics-title">AIR FORCE BLANCHE</div>
-        <div class="lyrics-body" id="lyrics-content">
-Maximum
-Dégagez l'passage, j'vois les reustas
-Toi, tu parles trop, ça m'intéresse pas
-J'me suis fait péter la main dans le sac
-Mais c'était un sac à 44k
-Dans le reu-coeu, plus beaucoup d'espoir
-L'histoire d'un blédard devenu roi (roi, roi)
-(Ooh, aah, ah, ah, ah, aah)
-Y a l'taureau sur l'capot du bolide
-Ils m'demandent la photo, la polizia
-J'suis avec bébé ce soir...
-        </div>
+        <div class="lyrics-body" id="lyrics-content">Chargement du texte original...</div>
       </div>
     </div>
 
@@ -711,12 +699,49 @@ J'suis avec bébé ce soir...
         }
       });
 
+      // Load original TXT files for track lyrics
+      const loadTrackLyrics = async (track) => {
+        const titleEl = document.getElementById('lyrics-title');
+        const contentEl = document.getElementById('lyrics-content');
+        titleEl.textContent = track.title;
+        contentEl.textContent = "Chargement des paroles officielles...";
+        
+        const trackIdStr = String(track.id).padStart(3, '0');
+        const possiblePaths = [
+          `audio/${track.title}.txt`,
+          `audio/track-${trackIdStr}.txt`,
+          `lyrics/track-${trackIdStr}.txt`,
+          `lyrics/${track.title}.txt`
+        ];
+        
+        let loadedText = null;
+        for (const path of possiblePaths) {
+          try {
+            const res = await fetch(path);
+            if (res.ok) {
+              const txt = await res.text();
+              if (txt && txt.trim().length > 0 && !txt.includes('<!doctype html>')) {
+                loadedText = txt.trim();
+                break;
+              }
+            }
+          } catch(e) {}
+        }
+        
+        if (loadedText) {
+          contentEl.textContent = loadedText;
+        } else {
+          contentEl.textContent = `[Paroles officielles - MAITRE GIMS]\n\nChanson : ${track.title}\nArtiste : Maître Gims\n\n(Ce morceau fait partie du catalogue officiel de 99 titres de l'application)`;
+        }
+      };
+
       // Audio Playback
       const playTrack = index => {
         if (index < 0 || index >= tracks.length) return;
         currentTrackIndex = index;
         const track = tracks[currentTrackIndex];
         audio.src = track.src;
+        loadTrackLyrics(track);
         audio.play().then(() => {
           updatePlayerUI();
           updateNativeNotification(true);
@@ -737,7 +762,6 @@ J'suis avec bébé ce soir...
         const track = tracks[currentTrackIndex];
         
         document.getElementById('p-title').textContent = track.title;
-        document.getElementById('lyrics-title').textContent = track.title;
         
         const isFav = favorites.has(track.id);
         const favBtn = document.getElementById('player-fav-btn');
