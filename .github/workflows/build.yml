@@ -12,9 +12,9 @@ on:
         required: false
         default: "com.nps.gims"
       version_name:
-        description: "Version (ex: 1.0.0)"
+        description: "Version (ex: 1.2.0)"
         required: false
-        default: "1.0.0"
+        default: "1.2.0"
 
 permissions:
   contents: write
@@ -48,18 +48,18 @@ jobs:
         run: |
           APP_NAME="${{ github.event.inputs.app_name || 'Gims' }}"
           PKG="${{ github.event.inputs.package_id || 'com.nps.gims' }}"
-          VER="${{ github.event.inputs.version_name || '1.0.0' }}"
+          VER="${{ github.event.inputs.version_name || '1.2.0' }}"
           echo "APP_NAME=$APP_NAME" >> $GITHUB_ENV
           echo "PKG=$PKG" >> $GITHUB_ENV
           echo "VER=$VER" >> $GITHUB_ENV
-          
+
           # Mettre à jour le nom de l'app dans strings.xml
           sed -i "s|<string name=\"app_name\">.*</string>|<string name=\"app_name\">$APP_NAME</string>|" app/src/main/res/values/strings.xml || true
-          # Mettre à jour le namespace et applicationId si nécessaire
-          sed -i "s|namespace 'com.nps.gims'|namespace '$PKG'|g" app/build.gradle || true
-          sed -i "s|applicationId \"com.nps.gims\"|applicationId \"$PKG\"|g" app/build.gradle || true
-          sed -i "s|versionName \"1.0\"|versionName \"$VER\"|g" app/build.gradle || true
-          
+          # Mettre à jour le namespace, applicationId et versionName
+          sed -i "s|namespace '.*'|namespace '$PKG'|g" app/build.gradle || true
+          sed -i "s|applicationId \".*\"|applicationId \"$PKG\"|g" app/build.gradle || true
+          sed -i "s|versionName \".*\"|versionName \"$VER\"|g" app/build.gradle || true
+
           # Forcer AndroidX et Jetifier
           sed -i "/android.useAndroidX/d" gradle.properties 2>/dev/null || true
           sed -i "/android.enableJetifier/d" gradle.properties 2>/dev/null || true
@@ -96,7 +96,7 @@ jobs:
           gh release create "$TAG" app/build/outputs/apk/debug/*.apk \
             --repo "${{ github.repository }}" \
             --title "Gims APK Build #${{ github.run_number }}" \
-            --notes "Lecteur musical Maître Gims (99 titres hors ligne) - Version ${{ github.event.inputs.version_name || '1.0.0' }}" \
+            --notes "Lecteur musical Maître Gims (99 titres hors ligne + Paramètres complets + Bannière média Android) - Version ${{ github.event.inputs.version_name || '1.2.0' }}" \
             || echo "Release non créée"
 
       - name: 11. Infos du build
