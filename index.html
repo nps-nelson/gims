@@ -245,7 +245,7 @@
           <span>GIMS</span>
         </div>
         <button class="icon-btn" id="btn-settings" aria-label="Paramètres">
-          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </header>
 
@@ -756,39 +756,36 @@
         }
       });
 
-      // Load original TXT files for track lyrics
+      // Strict loading of user's uploaded .txt lyrics files without AI fallback
       const loadTrackLyrics = async (track) => {
         const titleEl = document.getElementById('lyrics-title');
         const contentEl = document.getElementById('lyrics-content');
         titleEl.textContent = track.title;
-        contentEl.textContent = "Chargement des paroles officielles...";
-        
-        const trackIdStr = String(track.id).padStart(3, '0');
+        contentEl.textContent = "Chargement du fichier texte original...";
+
         const possiblePaths = [
-          `audio/${track.title}.txt`,
-          `audio/track-${trackIdStr}.txt`,
-          `lyrics/track-${trackIdStr}.txt`,
-          `lyrics/${track.title}.txt`
+          `lyrics/${track.title}.txt`,
+          `../lyrics/${track.title}.txt`,
+          `./lyrics/${track.title}.txt`
         ];
-        
-        let loadedText = null;
+
+        let loaded = false;
         for (const path of possiblePaths) {
           try {
             const res = await fetch(path);
             if (res.ok) {
               const txt = await res.text();
               if (txt && txt.trim().length > 0 && !txt.includes('<!doctype html>')) {
-                loadedText = txt.trim();
+                contentEl.textContent = txt.trim();
+                loaded = true;
                 break;
               }
             }
           } catch(e) {}
         }
-        
-        if (loadedText) {
-          contentEl.textContent = loadedText;
-        } else {
-          contentEl.textContent = `[Paroles officielles - MAITRE GIMS]\n\nChanson : ${track.title}\nArtiste : Maître Gims\n\n(Ce morceau fait partie du catalogue officiel de 99 titres de l'application)`;
+
+        if (!loaded) {
+          contentEl.textContent = `Fichier de paroles texte (.txt) non trouvé pour "${track.title}".\nVérifiez que le fichier "${track.title}.txt" est bien présent dans le dossier lyrics/.`;
         }
       };
 
@@ -925,7 +922,6 @@
           timerLabel.textContent = 'Timer';
           showToast('Minuterie de sommeil annulée');
         } else {
-          // Set for 15 minutes by default
           const minutes = 15;
           timerBtn.classList.add('active');
           timerLabel.textContent = `${minutes}m`;
@@ -957,7 +953,7 @@
       };
 
       window.GimsHandleBack = () => {
-        if (currentView === 'player' || currentView === 'favorites' || currentView === 'downloads' || currentView === 'playlist' || currentView === 'settings' || currentView === 'privacy' || currentView === 'terms') {
+        if (currentView === 'player' || currentView === 'favorites' || currentView === 'downloads' || currentView === 'playlist'  || currentView === 'settings' || currentView === 'privacy' || currentView === 'terms') {
           switchView('home');
           return true;
         }
