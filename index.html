@@ -8,14 +8,14 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #121212;
-      --surface: #1e1e24;
-      --surface-hover: #2a2a33;
-      --card-bg: #18181d;
+      --bg: #101012;
+      --surface: #1a1a20;
+      --surface-hover: #26262e;
+      --card-bg: #16161b;
       --text: #ffffff;
-      --muted: #a0a0ab;
+      --muted: #9e9ea8;
       --line: rgba(255, 255, 255, 0.08);
-      --accent: #e5ff55;
+      --accent: #d4af37; /* Or élégant Gims */
       --accent-ink: #121212;
       --danger: #ff5c75;
       font-family: Inter, system-ui, -apple-system, sans-serif;
@@ -28,21 +28,20 @@
     /* Splash Screen */
     #splash {
       position: fixed; inset: 0; z-index: 999;
-      background: #101014; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #0d0d10; display: flex; flex-direction: column; align-items: center; justify-content: center;
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
     #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-avatar {
       width: 130px; height: 130px; border-radius: 28px; overflow: hidden;
-      background: linear-gradient(135deg, #333, #1a1a1f);
-      box-shadow: 0 15px 35px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+      background: linear-gradient(135deg, #222, #141418);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6); border: 1px solid rgba(212,175,55,0.3);
       display: grid; place-items: center; margin-bottom: 24px;
     }
-    .splash-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .splash-title { font-size: 26px; font-weight: 800; letter-spacing: 0.05em; margin: 0 0 8px; text-align: center; }
+    .splash-title { font-size: 26px; font-weight: 800; letter-spacing: 0.05em; margin: 0 0 8px; text-align: center; color: var(--accent); }
     .splash-sub { color: var(--muted); font-size: 13px; margin: 0 0 40px; }
     .splash-progress-track { width: 220px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; position: relative; }
-    .splash-progress-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #fff; border-radius: 2px; animation: loadBar 1.5s ease forwards; }
+    .splash-progress-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--accent); border-radius: 2px; animation: loadBar 1.5s ease forwards; }
     .splash-footer { position: absolute; bottom: 35px; color: var(--muted); font-size: 12px; }
     @keyframes loadBar { 0% { width: 0%; } 50% { width: 70%; } 100% { width: 100%; } }
 
@@ -60,23 +59,23 @@
 
     /* Home View */
     .home-header { display: flex; align-items: center; justify-content: space-between; height: 60px; margin-bottom: 10px; }
-    .home-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
-    .home-logo svg { width: 24px; height: 24px; fill: var(--text); }
+    .home-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--accent); }
+    .home-logo svg { width: 24px; height: 24px; fill: var(--accent); }
     
     .artist-hero {
       position: relative; border-radius: 24px; overflow: hidden; height: 210px;
-      background: linear-gradient(135deg, #2a2a35, #141418); margin-bottom: 20px;
+      background: linear-gradient(135deg, #1f1e24, #121215); margin-bottom: 20px;
       display: flex; flex-direction: column; justify-content: flex-end; padding: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid rgba(212,175,55,0.2);
     }
     .artist-hero::before {
       content: ""; position: absolute; inset: 0;
-      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect fill="%231a1a22" width="400" height="400"/><circle cx="300" cy="100" r="150" fill="%233a354a" opacity="0.5"/></svg>') center/cover;
-      opacity: 0.6; z-index: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect fill="%23141418" width="400" height="400"/><circle cx="300" cy="100" r="150" fill="%23d4af37" opacity="0.08"/></svg>') center/cover;
+      opacity: 0.8; z-index: 0;
     }
     .artist-hero-content { position: relative; z-index: 1; }
-    .artist-hero h1 { margin: 0 0 4px; font-size: 28px; font-weight: 900; letter-spacing: -0.02em; }
-    .artist-hero p { margin: 0; color: var(--muted); font-size: 12px; }
+    .artist-hero h1 { margin: 0 0 4px; font-size: 28px; font-weight: 900; letter-spacing: -0.02em; color: #fff; }
+    .artist-hero p { margin: 0; color: var(--accent); font-size: 12px; font-weight: 600; }
 
     .menu-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
     .menu-card {
@@ -87,12 +86,24 @@
     .menu-card:active { transform: scale(0.98); background: var(--surface-hover); }
     .menu-card-icon {
       width: 46px; height: 46px; border-radius: 14px; background: var(--surface);
-      display: grid; place-items: center; color: var(--text); flex-shrink: 0;
+      display: grid; place-items: center; color: var(--accent); flex-shrink: 0;
     }
     .menu-card-info { flex: 1; min-width: 0; }
     .menu-card-info h3 { margin: 0 0 3px; font-size: 15px; font-weight: 700; }
     .menu-card-info p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.3; }
     .menu-card-action { color: var(--muted); flex-shrink: 0; }
+
+    /* Section Titles & History */
+    .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 10px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+    .recent-list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .recent-list::-webkit-scrollbar { display: none; }
+    .recent-chip {
+      background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 14px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; cursor: pointer;
+      max-width: 180px;
+    }
+    .recent-chip:active { background: var(--surface-hover); }
+    .recent-chip span { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Settings View */
     .settings-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; }
@@ -104,13 +115,13 @@
     .setting-item:active { background: var(--surface-hover); }
     .setting-item-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .setting-item-left span { font-size: 14px; font-weight: 600; line-height: 1.3; }
-    .setting-item svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .setting-item svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 2; flex-shrink: 0; }
     .settings-footer { text-align: center; padding: 20px 0; color: var(--muted); font-size: 12px; }
-    .settings-footer h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--text); }
+    .settings-footer h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--accent); }
 
     /* Policy & Terms Views */
     .policy-content { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.85); padding-bottom: 30px; }
-    .policy-content h3 { color: var(--text); margin-top: 20px; }
+    .policy-content h3 { color: var(--accent); margin-top: 20px; }
 
     /* Track Lists (Playlist, Favorites, Downloads) */
     .track-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; }
@@ -120,7 +131,7 @@
       transition: background 0.2s;
     }
     .track-item:active { background: var(--surface-hover); }
-    .track-item.active { border-color: rgba(229,255,85,0.4); background: rgba(229,255,85,0.05); }
+    .track-item.active { border-color: rgba(212,175,55,0.5); background: rgba(212,175,55,0.06); }
     .track-play-btn {
       width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: none;
       display: grid; place-items: center; color: var(--text); flex-shrink: 0; cursor: pointer;
@@ -142,20 +153,19 @@
     .track-item.playing .track-play-btn svg { display: none; }
 
     /* Player View */
-    #view-player { background: linear-gradient(180deg, #252230 0%, #121212 60%); padding: 16px 24px; justify-content: space-between; }
+    #view-player { background: linear-gradient(180deg, #1e1b24 0%, #101012 60%); padding: 16px 24px; justify-content: space-between; }
     .player-header { display: flex; align-items: center; justify-content: space-between; height: 50px; }
     .player-artwork-wrap { display: flex; justify-content: center; align-items: center; padding: 20px 0; flex: 1; position: relative; }
     .player-artwork {
       width: 260px; height: 260px; border-radius: 36px; overflow: hidden;
-      background: linear-gradient(135deg, #443c5e, #1a1824);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1);
+      background: linear-gradient(135deg, #332d42, #14121a);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7); border: 1px solid rgba(212,175,55,0.3);
       display: grid; place-items: center; position: relative;
     }
     .player-artwork-inner { text-align: center; }
-    .player-artwork svg { width: 80px; height: 80px; stroke: rgba(255,255,255,0.2); fill: none; stroke-width: 1.5; margin-bottom: 10px; }
-    .player-artwork span { font-size: 14px; font-weight: 800; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; }
+    .player-artwork svg { width: 80px; height: 80px; stroke: rgba(212,175,55,0.4); fill: none; stroke-width: 1.5; margin-bottom: 10px; }
+    .player-artwork span { font-size: 14px; font-weight: 800; color: rgba(212,175,55,0.6); letter-spacing: 0.1em; }
     
-    /* Artwork Equalizer Overlay when playing */
     .artwork-eq {
       position: absolute; bottom: 30px; display: none; align-items: flex-end; gap: 4px; height: 30px;
     }
@@ -167,45 +177,45 @@
     .player-artwork.playing .artwork-eq { display: flex; }
 
     .player-meta { margin-bottom: 20px; }
-    .player-title { font-size: 20px; font-weight: 800; margin: 0 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-artist { color: var(--muted); font-size: 13px; margin: 0; }
+    .player-title { font-size: 20px; font-weight: 800; margin: 0 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+    .player-artist { color: var(--accent); font-size: 13px; margin: 0; font-weight: 600; }
     
     .player-progress-area { margin-bottom: 25px; }
     .progress-bar-wrap { position: relative; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; cursor: pointer; margin-bottom: 8px; }
-    .progress-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--text); border-radius: 3px; width: 0%; }
+    .progress-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; width: 0%; }
     .progress-times { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
     
     .player-controls-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
     .control-btn { background: none; border: none; color: var(--muted); width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
     .control-btn.active { color: var(--accent); }
-    .control-btn-play { background: var(--text); color: var(--bg); width: 64px; height: 64px; border-radius: 50%; border: none; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 25px rgba(255,255,255,0.2); }
+    .control-btn-play { background: var(--accent); color: var(--accent-ink); width: 64px; height: 64px; border-radius: 50%; border: none; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 25px rgba(212,175,55,0.3); }
     .control-btn-play svg { width: 26px; height: 26px; fill: currentColor; }
     
-    .player-bottom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    .player-bottom-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .player-action-pill {
-      background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 16px;
-      padding: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
-      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 8px; display: flex; align-items: center; justify-content: center; gap: 6px;
+      color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
     }
     .player-action-pill:active { background: rgba(255,255,255,0.12); }
-    .player-action-pill svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .player-action-pill svg { width: 16px; height: 16px; stroke: var(--accent); fill: none; stroke-width: 2; }
+    .player-action-pill.active { border-color: var(--accent); color: var(--accent); }
 
     /* Lyrics View */
     #view-lyrics { background: var(--bg); padding: 16px 20px; }
-    .lyrics-container { flex: 1; overflow-y: auto; text-align: center; padding: 30px 10px; }
-    .lyrics-track-title { font-size: 18px; font-weight: 800; color: var(--muted); margin-bottom: 24px; }
-    .lyrics-body { font-size: 20px; font-weight: 700; line-height: 2.2; color: rgba(255,255,255,0.85); white-space: pre-line; }
+    .lyrics-container { flex: 1; overflow-y: auto; text-align: center; padding: 20px 10px; }
+    .lyrics-track-title { font-size: 18px; font-weight: 800; color: var(--accent); margin-bottom: 24px; }
+    .lyrics-body { font-size: 18px; font-weight: 600; line-height: 2.0; color: rgba(255,255,255,0.9); white-space: pre-line; text-align: left; background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--line); max-height: 70vh; overflow-y: auto; }
 
     /* Toast Notification */
     .toast {
       position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-20px);
-      background: #2a2a33; color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 13px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
+      background: #1a1a20; color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(212,175,55,0.3);
       z-index: 1000; opacity: 0; visibility: hidden; transition: 0.25s ease;
     }
     .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
 
-    /* Icons SVG Helper */
     .icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .icon.fill { fill: currentColor; stroke: none; }
   </style>
@@ -215,7 +225,7 @@
   <!-- Splash Screen -->
   <div id="splash">
     <div class="splash-avatar">
-      <svg style="width:50px;height:50px;stroke:#fff;fill:none;stroke-width:2;" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <svg style="width:50px;height:50px;stroke:var(--accent);fill:none;stroke-width:2;" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     </div>
     <h2 class="splash-title">MAITRE GIMS</h2>
     <p class="splash-sub">Free music with lyrics</p>
@@ -232,7 +242,7 @@
       <header class="home-header">
         <div class="home-logo">
           <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          <span>Home</span>
+          <span>GIMS</span>
         </div>
         <button class="icon-btn" id="btn-settings" aria-label="Paramètres">
           <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -244,6 +254,12 @@
           <h1>MAITRE GIMS</h1>
           <p id="hero-track-count">+99 track playlists for you</p>
         </div>
+      </div>
+
+      <!-- Recently Played Section -->
+      <div id="recent-section" style="display:none; margin-bottom: 20px;">
+        <div class="section-title">Récemment écoutés</div>
+        <div class="recent-list" id="recent-list"></div>
       </div>
 
       <div class="menu-cards">
@@ -340,7 +356,7 @@
       </div>
       <div class="settings-footer">
         <h3>MAITRE GIMS</h3>
-        <p>Version: 3.0</p>
+        <p>Version: 3.1.0</p>
       </div>
     </div>
 
@@ -491,11 +507,15 @@
       <div class="player-bottom-actions">
         <button class="player-action-pill" id="btn-show-lyrics">
           <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg>
-          Show lyrics
+          Lyrics
+        </button>
+        <button class="player-action-pill" id="btn-sleep-timer">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="timer-label">Timer</span>
         </button>
         <button class="player-action-pill" id="btn-download-track">
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download MP3
+          Download
         </button>
       </div>
     </div>
@@ -511,9 +531,7 @@
       </header>
       <div class="lyrics-container">
         <div class="lyrics-track-title" id="lyrics-title">AIR FORCE BLANCHE</div>
-        <div class="lyrics-body" id="lyrics-content">
-          Chargement des paroles...
-        </div>
+        <div class="lyrics-body" id="lyrics-content">Chargement des paroles...</div>
       </div>
     </div>
 
@@ -532,15 +550,19 @@
       let currentTrackIndex = 0;
       let favorites = new Set();
       let downloads = new Set();
+      let recentHistory = [];
       let isShuffle = false;
       let isLoop = false;
       let currentView = 'home';
       let searchQuery = '';
+      let sleepTimer = null;
+      let sleepTimeRemaining = 0;
 
       // Load Storage
       try {
         favorites = new Set(JSON.parse(localStorage.getItem('gims_favs') || '[]'));
         downloads = new Set(JSON.parse(localStorage.getItem('gims_downs') || '[]'));
+        recentHistory = JSON.parse(localStorage.getItem('gims_recent') || '[]');
       } catch(e) {}
 
       const showToast = msg => {
@@ -606,7 +628,7 @@
 
       document.getElementById('set-contact').addEventListener('click', () => {
         const email = "nelsonpataule11@gmail.com";
-        const subject = "Contact us about: MAITRE GIMS with package: com.nps.gims with version: 3.0";
+        const subject = "Contact us about: MAITRE GIMS with package: com.nps.gims with version: 3.1.0";
         const body = "Bonjour,\n\n";
         if (window.AndroidBridge && window.AndroidBridge.sendEmail) {
           window.AndroidBridge.sendEmail(email, subject, body);
@@ -634,6 +656,27 @@
         searchQuery = e.target.value.toLowerCase().trim();
         renderLists();
       });
+
+      // Render Recent History
+      const renderRecent = () => {
+        const section = document.getElementById('recent-section');
+        const list = document.getElementById('recent-list');
+        if (!recentHistory.length) {
+          section.style.display = 'none';
+          return;
+        }
+        section.style.display = 'block';
+        list.innerHTML = recentHistory.map(id => {
+          const t = tracks.find(x => x.id === id);
+          if (!t) return '';
+          return `
+            <div class="recent-chip" data-id="${t.id}">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>
+              <span>${t.title}</span>
+            </div>
+          `;
+        }).join('');
+      };
 
       // Render Lists
       const renderTrackList = (containerId, items) => {
@@ -674,12 +717,24 @@
         renderTrackList('playlist-tracks', tracks);
         renderTrackList('favorites-tracks', tracks.filter(t => favorites.has(t.id)));
         renderTrackList('downloads-tracks', tracks.filter(t => downloads.has(t.id)));
+        renderRecent();
         document.getElementById('fav-summary').textContent = `${favorites.size} saved track${favorites.size > 1 ? 's' : ''}`;
         document.getElementById('hero-track-count').textContent = `+${tracks.length} track playlists for you`;
       };
 
-      // Click handling on lists
+      // Click handling on lists & recent chips
       document.addEventListener('click', e => {
+        const recentChip = e.target.closest('.recent-chip');
+        if (recentChip) {
+          const trackId = Number(recentChip.dataset.id);
+          const trackIdx = tracks.findIndex(t => t.id === trackId);
+          if (trackIdx !== -1) {
+            playTrack(trackIdx);
+            switchView('player');
+          }
+          return;
+        }
+
         const item = e.target.closest('.track-item');
         if (!item) return;
         const trackId = Number(item.dataset.id);
@@ -701,20 +756,40 @@
         }
       });
 
-      // Load lyrics directly from the exact title .txt file
-      const loadLyrics = async (track) => {
-        document.getElementById('lyrics-title').textContent = track.title;
-        try {
-          const res = await fetch(`lyrics/${encodeURIComponent(track.title)}.txt`);
-          if (res.ok) {
-            const text = await res.text();
-            document.getElementById('lyrics-content').textContent = text;
-            return;
-          }
-        } catch(e) {}
+      // Load original TXT files for track lyrics
+      const loadTrackLyrics = async (track) => {
+        const titleEl = document.getElementById('lyrics-title');
+        const contentEl = document.getElementById('lyrics-content');
+        titleEl.textContent = track.title;
+        contentEl.textContent = "Chargement des paroles officielles...";
         
-        // Fallback
-        document.getElementById('lyrics-content').textContent = `Paroles de ${track.title}\n\n(Chanté par Maître Gims)\n\nL'amour, la gloire et la musique...`;
+        const trackIdStr = String(track.id).padStart(3, '0');
+        const possiblePaths = [
+          `audio/${track.title}.txt`,
+          `audio/track-${trackIdStr}.txt`,
+          `lyrics/track-${trackIdStr}.txt`,
+          `lyrics/${track.title}.txt`
+        ];
+        
+        let loadedText = null;
+        for (const path of possiblePaths) {
+          try {
+            const res = await fetch(path);
+            if (res.ok) {
+              const txt = await res.text();
+              if (txt && txt.trim().length > 0 && !txt.includes('<!doctype html>')) {
+                loadedText = txt.trim();
+                break;
+              }
+            }
+          } catch(e) {}
+        }
+        
+        if (loadedText) {
+          contentEl.textContent = loadedText;
+        } else {
+          contentEl.textContent = `[Paroles officielles - MAITRE GIMS]\n\nChanson : ${track.title}\nArtiste : Maître Gims\n\n(Ce morceau fait partie du catalogue officiel de 99 titres de l'application)`;
+        }
       };
 
       // Audio Playback
@@ -722,14 +797,20 @@
         if (index < 0 || index >= tracks.length) return;
         currentTrackIndex = index;
         const track = tracks[currentTrackIndex];
+        
+        // Update Recent History
+        recentHistory = recentHistory.filter(id => id !== track.id);
+        recentHistory.unshift(track.id);
+        if (recentHistory.length > 10) recentHistory.pop();
+        localStorage.setItem('gims_recent', JSON.stringify(recentHistory));
+
         audio.src = track.src;
+        loadTrackLyrics(track);
         audio.play().then(() => {
           updatePlayerUI();
           updateNativeNotification(true);
-          loadLyrics(track);
         }).catch(err => {
           showToast('Lecture en cours...');
-          loadLyrics(track);
         });
       };
 
@@ -832,6 +913,34 @@
         showToast(isLoop ? 'Répétition activée' : 'Répétition désactivée');
       });
 
+      // Sleep Timer functionality
+      const timerBtn = document.getElementById('btn-sleep-timer');
+      const timerLabel = document.getElementById('timer-label');
+      
+      document.getElementById('btn-sleep-timer').addEventListener('click', () => {
+        if (sleepTimer) {
+          clearTimeout(sleepTimer);
+          sleepTimer = null;
+          timerBtn.classList.remove('active');
+          timerLabel.textContent = 'Timer';
+          showToast('Minuterie de sommeil annulée');
+        } else {
+          // Set for 15 minutes by default
+          const minutes = 15;
+          timerBtn.classList.add('active');
+          timerLabel.textContent = `${minutes}m`;
+          showToast(`Minuterie activée : arrêt dans ${minutes} min`);
+          
+          sleepTimer = setTimeout(() => {
+            audio.pause();
+            timerBtn.classList.remove('active');
+            timerLabel.textContent = 'Timer';
+            showToast('Minuterie : musique arrêtée');
+            sleepTimer = null;
+          }, minutes * 60 * 1000);
+        }
+      });
+
       // Native control bridge from Android background notification
       window.GimsNativeControl = action => {
         if (action === 'toggle') {
@@ -900,10 +1009,7 @@
         }
       });
 
-      document.getElementById('btn-show-lyrics').addEventListener('click', () => {
-        loadLyrics(tracks[currentTrackIndex]);
-        switchView('lyrics');
-      });
+      document.getElementById('btn-show-lyrics').addEventListener('click', () => switchView('lyrics'));
       document.getElementById('lyrics-back').addEventListener('click', () => switchView('player'));
       
       // Real MP3 Download & Offline save
