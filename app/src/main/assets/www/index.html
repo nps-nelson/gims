@@ -201,6 +201,31 @@
     .player-action-pill svg { width: 16px; height: 16px; stroke: var(--accent); fill: none; stroke-width: 2; }
     .player-action-pill.active { border-color: var(--accent); color: var(--accent); }
 
+    /* Sleep Timer Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      background: #1c1c24; border: 1px solid rgba(212,175,55,0.3); border-radius: 24px;
+      width: 100%; max-width: 340px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+    }
+    .modal-title { font-size: 18px; font-weight: 700; margin: 0 0 16px; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+    .timer-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+    .timer-opt-btn {
+      background: var(--card-bg); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .timer-opt-btn.selected { border-color: var(--accent); background: rgba(212,175,55,0.15); color: var(--accent); }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-btn {
+      background: var(--card-bg); border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 20px; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .modal-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
     /* Lyrics View */
     #view-lyrics { background: var(--bg); padding: 16px 20px; }
     .lyrics-container { flex: 1; overflow-y: auto; text-align: center; padding: 20px 10px; }
@@ -537,6 +562,28 @@
 
   </div>
 
+  <!-- Sleep Timer Modal -->
+  <div class="modal-backdrop" id="timer-modal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Sleep Timer
+      </div>
+      <div class="timer-options">
+        <div class="timer-opt-btn" data-mins="5">5 minutes</div>
+        <div class="timer-opt-btn selected" data-mins="15">15 minutes</div>
+        <div class="timer-opt-btn" data-mins="30">30 minutes</div>
+        <div class="timer-opt-btn" data-mins="45">45 minutes</div>
+        <div class="timer-opt-btn" data-mins="60">1 heure</div>
+        <div class="timer-opt-btn" data-mins="0">Désactiver</div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="timer-cancel">Cancel</button>
+        <button class="modal-btn primary" id="timer-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">Notification</div>
   <audio id="audio" preload="auto"></audio>
 
@@ -556,7 +603,7 @@
       let currentView = 'home';
       let searchQuery = '';
       let sleepTimer = null;
-      let sleepTimeRemaining = 0;
+      let selectedSleepMins = 15;
 
       // Load Storage
       try {
@@ -910,30 +957,50 @@
         showToast(isLoop ? 'Répétition activée' : 'Répétition désactivée');
       });
 
-      // Sleep Timer functionality
+      // Sleep Timer Modal Logic
+      const timerModal = document.getElementById('timer-modal');
       const timerBtn = document.getElementById('btn-sleep-timer');
       const timerLabel = document.getElementById('timer-label');
-      
+
       document.getElementById('btn-sleep-timer').addEventListener('click', () => {
+        timerModal.classList.add('show');
+      });
+
+      document.querySelectorAll('.timer-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.timer-opt-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedSleepMins = Number(btn.dataset.mins);
+        });
+      });
+
+      document.getElementById('timer-cancel').addEventListener('click', () => {
+        timerModal.classList.remove('show');
+      });
+
+      document.getElementById('timer-ok').addEventListener('click', () => {
+        timerModal.classList.remove('show');
         if (sleepTimer) {
           clearTimeout(sleepTimer);
           sleepTimer = null;
+        }
+
+        if (selectedSleepMins === 0) {
           timerBtn.classList.remove('active');
           timerLabel.textContent = 'Timer';
-          showToast('Minuterie de sommeil annulée');
+          showToast('Minuterie de sommeil désactivée');
         } else {
-          const minutes = 15;
           timerBtn.classList.add('active');
-          timerLabel.textContent = `${minutes}m`;
-          showToast(`Minuterie activée : arrêt dans ${minutes} min`);
-          
+          timerLabel.textContent = `${selectedSleepMins}m`;
+          showToast(`Minuterie activée : arrêt dans ${selectedSleepMins} min`);
+
           sleepTimer = setTimeout(() => {
             audio.pause();
             timerBtn.classList.remove('active');
             timerLabel.textContent = 'Timer';
             showToast('Minuterie : musique arrêtée');
             sleepTimer = null;
-          }, minutes * 60 * 1000);
+          }, selectedSleepMins * 60 * 1000);
         }
       });
 
